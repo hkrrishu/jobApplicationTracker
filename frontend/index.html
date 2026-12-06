@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A clear overview of your job search.">
+    <title>Dashboard | Job Tracker</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="dashboard-shell">
+        <aside class="sidebar">
+            <a class="brand" href="index.html"><span class="brand-mark">J</span><span>Job Tracker</span></a>
+            <p class="nav-label">WORKSPACE</p>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a class="nav-link active" href="index.html" aria-current="page"><span>▦</span> Dashboard</a>
+                <a class="nav-link" href="applications/applications.html"><span>▤</span> Applications</a>
+                <a class="nav-link" href="interviews/interviews.html"><span>◷</span> Interviews</a>
+                <a class="nav-link" href="offers/offers.html"><span>✧</span> Offers</a>
+                <a class="nav-link" href="applyLater/applyLater.html"><span>☆</span> Apply later</a>
+                <a class="nav-link" href="companies/companies.html"><span>▣</span> Companies</a>
+                <a class="nav-link" href="notes/notes.html"><span>☷</span> To-do notes</a>
+                <a class="nav-link" href="reminders/reminders.html"><span>◉</span> Reminders</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <a class="nav-link" href="profile/profile.html"><span>◎</span> My profile</a>
+                <button class="nav-link logout-button" id="logoutButton" type="button"><span>↪</span> Log out</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div><p class="eyebrow">YOUR JOB SEARCH</p><h1>Dashboard</h1></div>
+                <div class="welcome-block"><span class="welcome-label">Welcome back,</span><strong id="userName">there</strong><span class="avatar" id="userInitial">T</span></div>
+            </header>
+            <p class="page-message" id="pageMessage" role="status" aria-live="polite"></p>
+
+            <section class="stats-grid" aria-label="Job search summary">
+                <article class="stat-card"><div class="stat-icon blue">▤</div><p>Total applications</p><strong id="applicationTotal">—</strong><span class="stat-foot">Applications tracked</span></article>
+                <article class="stat-card"><div class="stat-icon purple">◷</div><p>Interviews</p><strong id="interviewTotal">—</strong><span class="stat-foot" id="upcomingInterviewText">Across your search</span></article>
+                <article class="stat-card"><div class="stat-icon green">✧</div><p>Offers</p><strong id="offerTotal">—</strong><span class="stat-foot">Opportunities received</span></article>
+                <article class="stat-card"><div class="stat-icon amber">↗</div><p>Response rate</p><strong id="responseRate">—</strong><span class="stat-foot">Interviewing or offered</span></article>
+            </section>
+
+            <section class="content-grid">
+                <article class="panel recent-panel">
+                    <div class="panel-heading"><div><h2>Recent applications</h2><p>Your latest job search activity</p></div><a href="applications/applications.html">View all <span aria-hidden="true">→</span></a></div>
+                    <div id="recentApplications" class="recent-list" aria-live="polite"><p class="loading-text">Loading applications...</p></div>
+                </article>
+
+                <article class="panel calendar-panel">
+                    <div class="panel-heading"><div><h2>Interview calendar</h2><p id="calendarMonth"></p></div><div class="calendar-controls"><button id="previousMonth" type="button" aria-label="Previous month">‹</button><button id="nextMonth" type="button" aria-label="Next month">›</button></div></div>
+                    <div class="calendar-grid" id="calendarGrid" aria-label="Interview calendar"></div>
+                    <div class="calendar-legend"><span class="legend-dot"></span> Interview scheduled</div>
+                    <div class="upcoming-block"><h3>Upcoming interviews</h3><div id="upcomingInterviews"><p class="loading-text">Loading interviews...</p></div><a class="text-link" href="interviews/interviews.html">Manage interviews →</a></div>
+                </article>
+
+                <article class="panel todo-panel">
+                    <div class="panel-heading"><div><h2>To-do list</h2><p>Small steps keep you moving</p></div><a href="notes/notes.html">View all <span aria-hidden="true">→</span></a></div>
+                    <form id="quickNoteForm" class="quick-note-form"><label class="visually-hidden" for="quickNote">Add a task</label><input id="quickNote" type="text" maxlength="500" placeholder="Add a task to your list..." required><button type="submit" aria-label="Add task">+</button></form>
+                    <div id="todoList" class="todo-list"><p class="loading-text">Loading tasks...</p></div>
+                    <a class="text-link" href="notes/notes.html">Open to-do notes →</a>
+                </article>
+
+                <article class="panel quick-links-panel">
+                    <div class="panel-heading"><div><h2>Keep your search organized</h2><p>Jump back into your next step</p></div></div>
+                    <div class="quick-links">
+                        <a class="quick-link" href="applications/applications.html"><span class="quick-link-icon">＋</span><span><strong>Add an application</strong><small>Track a new opportunity</small></span><b>→</b></a>
+                        <a class="quick-link" href="applyLater/applyLater.html"><span class="quick-link-icon pale">☆</span><span><strong>Explore saved jobs</strong><small>Review roles for later</small></span><b>→</b></a>
+                        <a class="quick-link" href="reminders/reminders.html"><span class="quick-link-icon pale">◉</span><span><strong>Set a reminder</strong><small>Remember your follow-ups</small></span><b>→</b></a>
+                    </div>
+                </article>
+            </section>
+            <footer class="dashboard-footer">One step at a time. Your next opportunity is out there.</footer>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>
