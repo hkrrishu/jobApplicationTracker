@@ -99,34 +99,37 @@ const createStatusSelect = (application) => {
   return select;
 };
 
-const createAttachmentLink = (attachment, companyName) => {
+const createAttachmentLink = (application) => {
   const cell = document.createElement("td");
 
-  if (!attachment) {
+  if (!application.attachments) {
     cell.textContent = "—";
     return cell;
   }
 
   try {
-    const url = new URL(attachment);
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
+    const attachmentUrl = new URL(application.attachments);
+    if (attachmentUrl.protocol !== "https:") {
       cell.textContent = "Unavailable";
       return cell;
     }
 
-    const link = document.createElement("a");
-    link.href = url.href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.className = "attachment-link";
-    link.textContent = "View file";
-    link.setAttribute("aria-label", `Open attachment for ${companyName}`);
-    cell.appendChild(link);
+    cell.appendChild(createAttachmentButton(application, attachmentUrl.href));
   } catch (error) {
-    cell.textContent = "Unavailable";
+    cell.appendChild(createAttachmentButton(application));
   }
 
   return cell;
+};
+
+const createAttachmentButton = (application, directUrl) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "small-button";
+  button.textContent = "View file";
+  button.setAttribute("aria-label", `Open attachment for ${application.companyName}`);
+  button.addEventListener("click", () => openAttachment(application, directUrl));
+  return button;
 };
 
 const createActionButton = (label, className, action, application) => {
@@ -175,7 +178,7 @@ const renderApplications = () => {
     row.appendChild(statusCell);
 
     addCell(row, application.note, "note-cell");
-    row.appendChild(createAttachmentLink(application.attachments, application.companyName));
+    row.appendChild(createAttachmentLink(application));
 
     const actionsCell = document.createElement("td");
     actionsCell.appendChild(createActionButton(
@@ -281,6 +284,7 @@ const closeDialog = () => {
 const openAddDialog = () => {
   applicationForm.reset();
   document.getElementById("applicationId").value = "";
+  document.getElementById("currentAttachment").textContent = "PDF files up to 5 MB are supported.";
   document.getElementById("dialogTitle").textContent = "Add application";
   saveApplicationButton.textContent = "Save application";
   formMessage.textContent = "";
@@ -294,6 +298,9 @@ const openEditDialog = (application) => {
   document.getElementById("post").value = application.post || "";
   document.getElementById("applyDate").value = application.applyDate || "";
   document.getElementById("note").value = application.note || "";
+  document.getElementById("currentAttachment").textContent = application.attachments
+    ? "Upload a PDF to replace the current attachment, or leave this field empty to keep it."
+    : "PDF files up to 5 MB are supported.";
 
   const statusField = document.getElementById("status");
   if (
@@ -312,6 +319,38 @@ const openEditDialog = (application) => {
   saveApplicationButton.textContent = "Save changes";
   formMessage.textContent = "";
   showDialog();
+};
+
+const openAttachment = async (application, directUrl) => {
+  const newWindow = window.open("about:blank", "_blank");
+
+  if (!newWindow) {
+    pageMessage.className = "message";
+    pageMessage.textContent = "Allow pop-ups to open the attachment.";
+    return;
+  }
+
+  try {
+    let attachmentUrl = directUrl;
+    if (!attachmentUrl) {
+      const response = await axios.get(
+        `${applicationsUrl}/${application.id}/attachment`,
+        getRequestConfig(),
+      );
+      attachmentUrl = response.data.attachmentUrl;
+    }
+
+    const url = new URL(attachmentUrl);
+    if (url.protocol !== "https:") {
+      throw new Error("Attachment URL is invalid");
+    }
+
+    newWindow.location = url.href;
+  } catch (error) {
+    newWindow.close();
+    pageMessage.className = "message";
+    pageMessage.textContent = getErrorMessage(error, "Could not open this attachment.");
+  }
 };
 
 const updateStatus = async (applicationId, status) => {
@@ -362,12 +401,29 @@ applicationForm.addEventListener("submit", async (event) => {
     status: document.getElementById("status").value,
     note: document.getElementById("note").value.trim(),
   };
+  const formData = new FormData();
+  Object.entries(applicationData).forEach(([field, value]) => formData.append(field, value));
+
+  const attachment = document.getElementById("attachments").files[0];
+  if (attachment) {
+    if (!/\.pdf$/i.test(attachment.name)) {
+      formMessage.textContent = "Only PDF attachments are supported.";
+      saveApplicationButton.disabled = false;
+      return;
+    }
+    if (attachment.size > 5 * 1024 * 1024) {
+      formMessage.textContent = "Attachment must be 5 MB or smaller.";
+      saveApplicationButton.disabled = false;
+      return;
+    }
+    formData.append("attachments", attachment);
+  }
 
   try {
     if (applicationId) {
-      await axios.put(`${applicationsUrl}/${applicationId}`, applicationData, getRequestConfig());
+      await axios.put(`${applicationsUrl}/${applicationId}`, formData, getRequestConfig());
     } else {
-      await axios.post(`${applicationsUrl}/add`, applicationData, getRequestConfig());
+      await axios.post(`${applicationsUrl}/add`, formData, getRequestConfig());
     }
 
     closeDialog();

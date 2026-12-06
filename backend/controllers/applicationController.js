@@ -1,7 +1,26 @@
 
 const Application = require("../models/application");
+const { deleteFile, getDownloadUrl, uploadFile } = require("../services/s3Service");
+
+const isPdfFile = (file) => {
+  return file && file.buffer.subarray(0, 5).toString() === "%PDF-";
+};
+
+const removeUploadedFile = async (fileKey) => {
+  if (!fileKey) {
+    return;
+  }
+
+  try {
+    await deleteFile(fileKey);
+  } catch (err) {
+    console.log("Unable to remove application attachment", err);
+  }
+};
 
 const addApplication = async (req, res) => {
+  let attachmentKey;
+
   try {
     const { companyName, post, applyDate, status, note } = req.body;
 
@@ -12,12 +31,24 @@ const addApplication = async (req, res) => {
       });
     }
 
+    if (req.file) {
+      if (!isPdfFile(req.file)) {
+        return res.status(400).json({
+          success: false,
+          message: "The attachment must be a valid PDF file",
+        });
+      }
+
+      attachmentKey = await uploadFile(req.file, req.user.userId);
+    }
+
     const application = await Application.create({
       companyName,
       post,
       applyDate,
       status: status || "Applied",
       note,
+      attachments: attachmentKey || null,
       userId: req.user.userId,
     });
 
@@ -28,6 +59,7 @@ const addApplication = async (req, res) => {
     });
   } catch (err) {
     console.log(err);
+    await removeUploadedFile(attachmentKey);
 
     return res.status(500).json({
       success: false,
@@ -90,6 +122,9 @@ const getApplication = async (req, res) => {
 };
 
 const updateApplication = async (req, res) => {
+  let newAttachmentKey;
+  let previousAttachmentKey;
+
   try {
     const application = await Application.findOne({
       where: {
@@ -104,6 +139,8 @@ const updateApplication = async (req, res) => {
         message: "Application not found",
       });
     }
+
+    previousAttachmentKey = application.attachments;
 
     const allowedFields = [
       "companyName",
@@ -121,7 +158,23 @@ const updateApplication = async (req, res) => {
       }
     });
 
+    if (req.file) {
+      if (!isPdfFile(req.file)) {
+        return res.status(400).json({
+          success: false,
+          message: "The attachment must be a valid PDF file",
+        });
+      }
+
+      newAttachmentKey = await uploadFile(req.file, req.user.userId);
+      updateData.attachments = newAttachmentKey;
+    }
+
     await application.update(updateData);
+
+    if (newAttachmentKey && previousAttachmentKey !== newAttachmentKey) {
+      await removeUploadedFile(previousAttachmentKey);
+    }
 
     return res.status(200).json({
       success: true,
@@ -130,6 +183,7 @@ const updateApplication = async (req, res) => {
     });
   } catch (err) {
     console.log(err);
+    await removeUploadedFile(newAttachmentKey);
 
     return res.status(500).json({
       success: false,
@@ -154,7 +208,9 @@ const deleteApplication = async (req, res) => {
       });
     }
 
+    const attachmentKey = application.attachments;
     await application.destroy();
+    await removeUploadedFile(attachmentKey);
 
     return res.status(200).json({
       success: true,
@@ -170,10 +226,43 @@ const deleteApplication = async (req, res) => {
   }
 };
 
+const getApplicationAttachment = async (req, res) => {
+  try {
+    const application = await Application.findOne({
+      where: {
+        id: req.params.id,
+        userId: req.user.userId,
+      },
+    });
+
+    if (!application || !application.attachments) {
+      return res.status(404).json({
+        success: false,
+        message: "Attachment not found",
+      });
+    }
+
+    const attachmentUrl = await getDownloadUrl(application.attachments, application.id);
+
+    return res.status(200).json({
+      success: true,
+      attachmentUrl,
+    });
+  } catch (err) {
+    console.log(err);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to retrieve attachment",
+    });
+  }
+};
+
 module.exports = {
   addApplication,
   getApplications,
   getApplication,
+  getApplicationAttachment,
   updateApplication,
   deleteApplication,
 };

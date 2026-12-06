@@ -99,6 +99,11 @@
                         <label for="note">Note</label>
                         <textarea id="note" name="note" rows="4" placeholder="Add a helpful detail about this application"></textarea>
                     </div>
+                    <div class="form-field form-field-wide">
+                        <label for="attachments">Resume or cover letter (PDF)</label>
+                        <input id="attachments" name="attachments" type="file" accept="application/pdf,.pdf">
+                        <p id="currentAttachment" class="field-help"></p>
+                    </div>
                 </div>
                 <p id="formMessage" class="message" role="alert"></p>
                 <div class="dialog-actions">
