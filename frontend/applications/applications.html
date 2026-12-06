@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View and manage your job applications.">
+    <title>Applications | Job Tracker</title>
+    <link rel="stylesheet" href="applications.css">
+</head>
+<body>
+    <main class="page-container">
+        <header class="page-header">
+            <div>
+                <a class="back-link" href="../index.html">&larr; Dashboard</a>
+                <p class="eyebrow">JOB SEARCH</p>
+                <h1>Applications</h1>
+                <p class="page-description">Keep your applications organized and up to date.</p>
+            </div>
+            <button class="primary-button" id="addApplicationButton" type="button">+ Add application</button>
+        </header>
+
+        <section class="applications-card" aria-labelledby="applicationsHeading">
+            <div class="list-toolbar">
+                <div>
+                    <h2 id="applicationsHeading">Your applications</h2>
+                    <p id="applicationCount" class="muted-text">Loading applications...</p>
+                </div>
+                <label class="search-field" for="searchInput">
+                    <span class="visually-hidden">Search applications</span>
+                    <input id="searchInput" type="search" placeholder="Search company, role or status">
+                </label>
+            </div>
+
+            <p id="pageMessage" class="message" role="status" aria-live="polite"></p>
+            <div class="table-scroll">
+                <table class="application-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Company</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Applied</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Note</th>
+                            <th scope="col">Attachment</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicationTableBody"></tbody>
+                </table>
+                <div id="emptyState" class="empty-state" hidden>
+                    <div class="empty-icon" aria-hidden="true">↗</div>
+                    <h3>No applications yet</h3>
+                    <p>Add your first application to start tracking your job search.</p>
+                    <button class="primary-button" id="emptyAddButton" type="button">Add an application</button>
+                </div>
+            </div>
+            <div class="table-footer">
+                <span id="resultsSummary" class="muted-text"></span>
+                <nav id="pagination" class="pagination" aria-label="Application pages"></nav>
+            </div>
+        </section>
+    </main>
+
+    <div id="applicationDialog" class="dialog-backdrop" hidden>
+        <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+            <div class="dialog-header">
+                <div>
+                    <p class="eyebrow">APPLICATION DETAILS</p>
+                    <h2 id="dialogTitle">Add application</h2>
+                </div>
+                <button class="icon-button" id="closeDialogButton" type="button" aria-label="Close dialog">&times;</button>
+            </div>
+            <form id="applicationForm">
+                <input id="applicationId" name="applicationId" type="hidden">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="companyName">Company name <span aria-hidden="true">*</span></label>
+                        <input id="companyName" name="companyName" type="text" maxlength="255" placeholder="e.g. Acme Inc." required>
+                    </div>
+                    <div class="form-field">
+                        <label for="post">Role <span aria-hidden="true">*</span></label>
+                        <input id="post" name="post" type="text" maxlength="255" placeholder="e.g. Product Designer" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="applyDate">Application date <span aria-hidden="true">*</span></label>
+                        <input id="applyDate" name="applyDate" type="date" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="status">Status</label>
+                        <select id="status" name="status">
+                            <option value="Applied">Applied</option>
+                            <option value="Online Assessment">Online Assessment</option>
+                            <option value="Interviewing">Interviewing</option>
+                            <option value="Offered">Offered</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-field form-field-wide">
+                        <label for="note">Note</label>
+                        <textarea id="note" name="note" rows="4" placeholder="Add a helpful detail about this application"></textarea>
+                    </div>
+                </div>
+                <p id="formMessage" class="message" role="alert"></p>
+                <div class="dialog-actions">
+                    <button class="secondary-button" id="cancelDialogButton" type="button">Cancel</button>
+                    <button class="primary-button" id="saveApplicationButton" type="submit">Save application</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="applications.js"></script>
+</body>
+</html>
