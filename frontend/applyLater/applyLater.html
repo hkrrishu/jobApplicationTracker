@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply Later | Job Tracker</title>
+    <link rel="stylesheet" href="applyLater.css">
+</head>
+<body>
+    <main class="feature-page">
+        <header class="feature-header">
+            <div>
+                <a class="back-link" href="../index.html">&larr; Dashboard</a>
+                <p class="eyebrow">JOB SEARCH</p>
+                <h1>Apply Later</h1>
+                <p class="description">Save interesting job posts and mark them when you apply.</p>
+            </div>
+            <button class="button-primary" id="addButton" type="button">+ Save a job</button>
+        </header>
+        <section class="feature-card" aria-labelledby="listHeading">
+            <div class="feature-toolbar">
+                <div><h2 id="listHeading">Saved jobs</h2><p id="itemCount" class="muted">Loading...</p></div>
+                <label><span class="visually-hidden">Search saved jobs</span><input class="search-input" id="searchInput" type="search" placeholder="Search company or link"></label>
+            </div>
+            <p class="feature-message" id="pageMessage" role="status" aria-live="polite"></p>
+            <div class="feature-table-wrap">
+                <table class="feature-table" id="itemsTable">
+                    <thead><tr><th scope="col">Company</th><th scope="col">Job posting</th><th scope="col">Applied?</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+                <div class="feature-empty" id="emptyState" hidden><h3>No saved jobs</h3><p>Save a job posting here and come back to it later.</p></div>
+            </div>
+            <footer class="feature-footer"><p class="muted" id="resultsSummary"></p><nav class="pagination" id="pagination" aria-label="Saved job pages"></nav></footer>
+        </section>
+    </main>
+    <div class="feature-dialog-backdrop" id="dialogBackdrop" hidden>
+        <section class="feature-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+            <div class="feature-dialog-header"><div><p class="eyebrow">SAVED JOB</p><h2 id="dialogTitle">Save a job for later</h2></div><button class="dialog-close" id="closeButton" type="button" aria-label="Close">&times;</button></div>
+            <form class="feature-form" id="applyLaterForm">
+                <input id="itemId" type="hidden">
+                <div class="field"><label for="companyName">Company name</label><input id="companyName" maxlength="255" required></div>
+                <div class="field"><label for="applyLink">Job posting URL</label><input id="applyLink" type="url" placeholder="https://example.com/jobs/123" required></div>
+                <label class="field-checkbox"><input id="applied" type="checkbox"><span>Already applied</span></label>
+                <p class="feature-message" id="formMessage" role="alert"></p>
+                <div class="dialog-actions"><button class="button-secondary" id="cancelButton" type="button">Cancel</button><button class="button-primary" id="saveButton" type="submit">Save job</button></div>
+            </form>
+        </section>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="applyLater.js"></script>
+</body>
+</html>

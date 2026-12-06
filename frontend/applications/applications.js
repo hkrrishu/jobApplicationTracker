@@ -22,6 +22,7 @@ const saveApplicationButton = document.getElementById("saveApplicationButton");
 
 let applications = [];
 let currentPage = 1;
+let editingOriginalStatus = null;
 
 const getToken = () => localStorage.getItem("token");
 
@@ -283,16 +284,19 @@ const closeDialog = () => {
 
 const openAddDialog = () => {
   applicationForm.reset();
+  editingOriginalStatus = null;
   document.getElementById("applicationId").value = "";
   document.getElementById("currentAttachment").textContent = "PDF files up to 5 MB are supported.";
   document.getElementById("dialogTitle").textContent = "Add application";
   saveApplicationButton.textContent = "Save application";
   formMessage.textContent = "";
+  updateInterviewDateField();
   showDialog();
 };
 
 const openEditDialog = (application) => {
   applicationForm.reset();
+  editingOriginalStatus = application.status || "Applied";
   document.getElementById("applicationId").value = application.id;
   document.getElementById("companyName").value = application.companyName || "";
   document.getElementById("post").value = application.post || "";
@@ -314,11 +318,21 @@ const openEditDialog = (application) => {
     statusField.appendChild(option);
   }
   statusField.value = application.status || "Applied";
+  updateInterviewDateField();
 
   document.getElementById("dialogTitle").textContent = "Edit application";
   saveApplicationButton.textContent = "Save changes";
   formMessage.textContent = "";
   showDialog();
+};
+
+const updateInterviewDateField = () => {
+  const statusField = document.getElementById("status");
+  const dateField = document.getElementById("interviewDate");
+  const dateContainer = document.getElementById("interviewDateField");
+  const needsInterviewDate = statusField.value === "Interviewing" && editingOriginalStatus !== "Interviewing";
+  dateContainer.hidden = !needsInterviewDate;
+  dateField.required = needsInterviewDate;
 };
 
 const openAttachment = async (application, directUrl) => {
@@ -354,9 +368,16 @@ const openAttachment = async (application, directUrl) => {
 };
 
 const updateStatus = async (applicationId, status) => {
+  const application = applications.find((item) => String(item.id) === String(applicationId));
+  if (status === "Interviewing" && application?.status !== "Interviewing") {
+    openEditDialog(application);
+    document.getElementById("status").value = status;
+    updateInterviewDateField();
+    return;
+  }
+
   try {
     await axios.put(`${applicationsUrl}/${applicationId}`, { status }, getRequestConfig());
-    const application = applications.find((item) => String(item.id) === String(applicationId));
     if (application) {
       application.status = status;
     }
@@ -403,6 +424,10 @@ applicationForm.addEventListener("submit", async (event) => {
   };
   const formData = new FormData();
   Object.entries(applicationData).forEach(([field, value]) => formData.append(field, value));
+
+  if (applicationData.status === "Interviewing" && editingOriginalStatus !== "Interviewing") {
+    formData.append("interviewDate", document.getElementById("interviewDate").value);
+  }
 
   const attachment = document.getElementById("attachments").files[0];
   if (attachment) {
@@ -455,5 +480,6 @@ searchInput.addEventListener("input", () => {
   currentPage = 1;
   renderApplications();
 });
+document.getElementById("status").addEventListener("change", updateInterviewDateField);
 
 loadApplications();

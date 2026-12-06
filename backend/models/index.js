@@ -1,6 +1,11 @@
 
 const User = require("./user");
 const Application = require("./application");
+const ApplyLater = require("./applyLater");
+const Company = require("./company");
+const Interview = require("./interview");
+const Note = require("./note");
+const Offer = require("./offer");
 
 User.hasMany(Application, {
   foreignKey: "userId",
@@ -11,4 +16,17 @@ Application.belongsTo(User, {
   foreignKey: "userId",
 });
 
-module.exports = { User, Application };
+const userModels = [ApplyLater, Company, Interview, Note, Offer];
+
+userModels.forEach((model) => {
+  User.hasMany(model, {
+    foreignKey: "userId",
+    onDelete: "CASCADE",
+  });
+
+  model.belongsTo(User, {
+    foreignKey: "userId",
+  });
+});
+
+module.exports = { User, Application, ApplyLater, Company, Interview, Note, Offer };

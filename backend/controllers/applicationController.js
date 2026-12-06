@@ -1,5 +1,7 @@
 
 const Application = require("../models/application");
+const Interview = require("../models/interview");
+const sequelize = require("../util/database");
 const { deleteFile, getDownloadUrl, uploadFile } = require("../services/s3Service");
 
 const isPdfFile = (file) => {
@@ -20,6 +22,7 @@ const removeUploadedFile = async (fileKey) => {
 
 const addApplication = async (req, res) => {
   let attachmentKey;
+  let transaction;
 
   try {
     const { companyName, post, applyDate, status, note } = req.body;
@@ -28,6 +31,13 @@ const addApplication = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Company, post and application date are required",
+      });
+    }
+
+    if (status === "Interviewing" && !req.body.interviewDate) {
+      return res.status(400).json({
+        success: false,
+        message: "Interview date is required when the status is Interviewing",
       });
     }
 
@@ -42,6 +52,8 @@ const addApplication = async (req, res) => {
       attachmentKey = await uploadFile(req.file, req.user.userId);
     }
 
+    transaction = await sequelize.transaction();
+
     const application = await Application.create({
       companyName,
       post,
@@ -50,7 +62,18 @@ const addApplication = async (req, res) => {
       note,
       attachments: attachmentKey || null,
       userId: req.user.userId,
-    });
+    }, { transaction });
+
+    if (status === "Interviewing") {
+      await Interview.create({
+        companyName,
+        post,
+        interviewDate: req.body.interviewDate,
+        userId: req.user.userId,
+      }, { transaction });
+    }
+
+    await transaction.commit();
 
     return res.status(201).json({
       success: true,
@@ -59,6 +82,9 @@ const addApplication = async (req, res) => {
     });
   } catch (err) {
     console.log(err);
+    if (transaction && !transaction.finished) {
+      await transaction.rollback();
+    }
     await removeUploadedFile(attachmentKey);
 
     return res.status(500).json({
@@ -124,6 +150,7 @@ const getApplication = async (req, res) => {
 const updateApplication = async (req, res) => {
   let newAttachmentKey;
   let previousAttachmentKey;
+  let transaction;
 
   try {
     const application = await Application.findOne({
@@ -137,6 +164,14 @@ const updateApplication = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: "Application not found",
+      });
+    }
+
+    const isStartingInterview = req.body.status === "Interviewing" && application.status !== "Interviewing";
+    if (isStartingInterview && !req.body.interviewDate) {
+      return res.status(400).json({
+        success: false,
+        message: "Interview date is required when the status is Interviewing",
       });
     }
 
@@ -170,7 +205,19 @@ const updateApplication = async (req, res) => {
       updateData.attachments = newAttachmentKey;
     }
 
-    await application.update(updateData);
+    if (isStartingInterview) {
+      transaction = await sequelize.transaction();
+      await application.update(updateData, { transaction });
+      await Interview.create({
+        companyName: updateData.companyName || application.companyName,
+        post: updateData.post || application.post,
+        interviewDate: req.body.interviewDate,
+        userId: req.user.userId,
+      }, { transaction });
+      await transaction.commit();
+    } else {
+      await application.update(updateData);
+    }
 
     if (newAttachmentKey && previousAttachmentKey !== newAttachmentKey) {
       await removeUploadedFile(previousAttachmentKey);
@@ -183,6 +230,9 @@ const updateApplication = async (req, res) => {
     });
   } catch (err) {
     console.log(err);
+    if (transaction && !transaction.finished) {
+      await transaction.rollback();
+    }
     await removeUploadedFile(newAttachmentKey);
 
     return res.status(500).json({

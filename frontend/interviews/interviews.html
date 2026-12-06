@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interviews | Job Tracker</title>
+    <link rel="stylesheet" href="interviews.css">
+</head>
+<body>
+    <main class="feature-page">
+        <header class="feature-header">
+            <div>
+                <a class="back-link" href="../index.html">&larr; Dashboard</a>
+                <p class="eyebrow">JOB SEARCH</p>
+                <h1>Interviews</h1>
+                <p class="description">Track upcoming interviews and keep each role’s date handy.</p>
+            </div>
+            <button class="button-primary" id="addButton" type="button">+ Add interview</button>
+        </header>
+        <section class="feature-card" aria-labelledby="listHeading">
+            <div class="feature-toolbar">
+                <div><h2 id="listHeading">Your interviews</h2><p id="itemCount" class="muted">Loading...</p></div>
+                <label><span class="visually-hidden">Search interviews</span><input class="search-input" id="searchInput" type="search" placeholder="Search company or role"></label>
+            </div>
+            <p class="feature-message" id="pageMessage" role="status" aria-live="polite"></p>
+            <div class="feature-table-wrap">
+                <table class="feature-table" id="itemsTable">
+                    <thead><tr><th scope="col">Company</th><th scope="col">Role</th><th scope="col">Interview date</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+                <div class="feature-empty" id="emptyState" hidden><h3>No interviews yet</h3><p>Add an interview date or update an application to Interviewing.</p></div>
+            </div>
+            <footer class="feature-footer"><p class="muted" id="resultsSummary"></p><nav class="pagination" id="pagination" aria-label="Interview pages"></nav></footer>
+        </section>
+    </main>
+    <div class="feature-dialog-backdrop" id="dialogBackdrop" hidden>
+        <section class="feature-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+            <div class="feature-dialog-header"><div><p class="eyebrow">INTERVIEW DETAILS</p><h2 id="dialogTitle">Add interview</h2></div><button class="dialog-close" id="closeButton" type="button" aria-label="Close">&times;</button></div>
+            <form class="feature-form" id="interviewForm">
+                <input id="itemId" type="hidden">
+                <div class="field"><label for="companyName">Company name</label><input id="companyName" maxlength="255" required></div>
+                <div class="field"><label for="post">Role</label><input id="post" maxlength="255" required></div>
+                <div class="field"><label for="interviewDate">Interview date</label><input id="interviewDate" type="date" required></div>
+                <p class="feature-message" id="formMessage" role="alert"></p>
+                <div class="dialog-actions"><button class="button-secondary" id="cancelButton" type="button">Cancel</button><button class="button-primary" id="saveButton" type="submit">Save interview</button></div>
+            </form>
+        </section>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="interviews.js"></script>
+</body>
+</html>

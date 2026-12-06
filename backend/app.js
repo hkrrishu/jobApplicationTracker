@@ -6,6 +6,11 @@ const cors = require("cors");
 const sequelize = require("./util/database");
 const userRoute = require("./routes/userRoute");
 const applicationRoute = require("./routes/applicationRoute");
+const applyLaterRoute = require("./routes/applyLaterRoute");
+const companyRoute = require("./routes/companyRoute");
+const interviewRoute = require("./routes/interviewRoute");
+const noteRoute = require("./routes/noteRoute");
+const offerRoute = require("./routes/offerRoute");
 
 const app = express();
 
@@ -13,6 +18,11 @@ app.use(cors());
 app.use(express.json());
 app.use("/user", userRoute);
 app.use("/applications", applicationRoute);
+app.use("/applyLater", applyLaterRoute);
+app.use("/companies", companyRoute);
+app.use("/interviews", interviewRoute);
+app.use("/notes", noteRoute);
+app.use("/offers", offerRoute);
 
 const PORT = process.env.PORT || 3000;
 
