@@ -1,0 +1,32 @@
+@import url("../tracker.css");
+
+.profile-page {
+    max-width: 760px;
+}
+
+.profile-card {
+    padding: 24px;
+}
+
+.profile-card-header h2 {
+    margin-bottom: 6px;
+    font-size: 19px;
+}
+
+.profile-card-header p {
+    margin-bottom: 22px;
+}
+
+.profile-card .feature-form {
+    max-width: 520px;
+}
+
+.profile-card .dialog-actions {
+    justify-content: flex-start;
+}
+
+@media (max-width: 640px) {
+    .profile-card {
+        padding: 18px;
+    }
+}

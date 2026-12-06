@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Job Tracker</title>
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+    <main class="feature-page profile-page">
+        <header class="feature-header">
+            <div>
+                <a class="back-link" href="../index.html">&larr; Dashboard</a>
+                <p class="eyebrow">ACCOUNT</p>
+                <h1>Your profile</h1>
+                <p class="description">Update the contact details attached to your account.</p>
+            </div>
+        </header>
+        <section class="feature-card profile-card" aria-labelledby="profileHeading">
+            <div class="profile-card-header"><h2 id="profileHeading">Personal details</h2><p class="muted">Your email and phone number must be unique.</p></div>
+            <form class="feature-form" id="profileForm">
+                <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" maxlength="255" required></div>
+                <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="255" required></div>
+                <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required></div>
+                <p class="feature-message" id="profileMessage" role="status" aria-live="polite"></p>
+                <div class="dialog-actions"><button class="button-primary" id="saveProfileButton" type="submit">Save profile</button></div>
+            </form>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="profile.js"></script>
+</body>
+</html>

@@ -11,6 +11,8 @@ const companyRoute = require("./routes/companyRoute");
 const interviewRoute = require("./routes/interviewRoute");
 const noteRoute = require("./routes/noteRoute");
 const offerRoute = require("./routes/offerRoute");
+const reminderRoute = require("./routes/reminderRoute");
+const startReminderWorker = require("./services/cronService");
 
 const app = express();
 
@@ -23,6 +25,7 @@ app.use("/companies", companyRoute);
 app.use("/interviews", interviewRoute);
 app.use("/notes", noteRoute);
 app.use("/offers", offerRoute);
+app.use("/reminders", reminderRoute);
 
 const PORT = process.env.PORT || 3000;
 
@@ -30,6 +33,7 @@ sequelize
   .sync()
   .then(() => {
     console.log("Database connected successfully");
+    startReminderWorker();
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
